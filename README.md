@@ -50,3 +50,12 @@ Excel doit être fermé pendant l'exécution. Une sauvegarde horodatée est fait
 Obtenir les données → Dossier → `powerbi/` (ou chaque CSV), séparateur `;`, décimale `,`.
 Relations : `dim_artiste[artiste_id]` 1→* `dim_album`, `dim_album[album_id]` 1→* `fait_son`,
 `fait_son[son_id]` 1→* `pont_featuring`.
+
+
+## Pourquoi ces fonctionnalités
+Projet pour apprendre la data sur un sujet que je connais : mes écoutes.
+- **Bot Python (API iTunes) à la place de 5 macros VBA et 45 boutons** : saisie des tracklists automatique, code versionnable ; les macros d'origine restent dans `legacy_vba/`.
+- **`optimiser.py`** : corrige les erreurs de l'ancien fichier (`#DIV/0!`, notes en texte, doublons de styles) pour des moyennes fiables.
+- **Sommaire, Collection et wishlist automatiques** : classements et envies d'achat (CD > 8,5, vinyle > 9) sans calcul manuel.
+- **Export CSV en modèle en étoile pour Power BI** : s'entraîner à la modélisation et alimenter le portfolio (`hbenguemalet.github.io` lit ces CSV).
+- **Sauvegarde horodatée à chaque écriture** : l'Excel est modifié par un script, donc on peut revenir en arrière.
