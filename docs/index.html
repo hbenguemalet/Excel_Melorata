@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes notes</title>
+<meta name="description" content="Noter mes albums depuis le téléphone">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' https://*.mzstatic.com; style-src 'self' 'unsafe-inline'">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161314" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes notes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="etat" type="button" hidden></button>
+<main id="vue"></main>
+<nav id="nav">
+  <a href="#/albums">Albums</a>
+  <a href="#/ajouter">Ajouter</a>
+  <a href="#/tops">Tops</a>
+  <a href="#/reglages">Réglages</a>
+</nav>
+<dialog id="feuille" aria-label="Noter le titre"></dialog>
+<script src="app.js"></script>
+</body>
+</html>

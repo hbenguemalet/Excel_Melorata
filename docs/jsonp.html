@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Recherche Apple Music</title>
+<script>
+// Chargée dans une iframe isolée (sandbox) : le script renvoyé par Apple ne peut pas lire le jeton GitHub.
+const url = decodeURIComponent(location.hash.slice(1));
+const fin = m => parent.postMessage(m, '*');
+window.recu = d => fin({ resultats: d.results || [] });
+if (url.startsWith('https://itunes.apple.com/')) {
+  const s = document.createElement('script');
+  s.src = url + '&callback=recu';
+  s.onerror = () => fin({ erreur: true });
+  document.head.append(s);
+} else fin({ erreur: true });
+</script>

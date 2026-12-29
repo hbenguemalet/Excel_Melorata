@@ -9,6 +9,8 @@ Commandes :
   python bot_musique.py maj                     trie les albums par année, régénère Sommaire + Collection, exporte Power BI
   python bot_musique.py export                  exporte seulement les tables Power BI (CSV)
   python bot_musique.py completer               récupère les années / styles manquants
+  python bot_musique.py mobile                  écrit dans l'Excel les notes envoyées par l'appli téléphone
+                                                (lancé automatiquement par GitHub Actions)
 
 Les données (titres, année, style) viennent de l'API publique iTunes Search,
 qui interroge le même catalogue que l'application Apple Music. Aucune clé requise.
@@ -31,6 +33,8 @@ DOSSIER = Path(__file__).resolve().parent
 FICHIER = DOSSIER / "Artistes.xlsx"
 DOSSIER_PBI = DOSSIER / "powerbi"
 DOSSIER_SAUV = DOSSIER / "sauvegardes"
+DOSSIER_MOBILE = "notes_mobile"  # attente/*.json (envoyés par l'appli) puis journal.jsonl (déjà appliqués)
+MESSAGE_MOBILE = "Notes du téléphone"
 GITHUB_REPO = "https://github.com/hbenguemalet/Excel_Melorata"
 GITHUB_AUTO = True              # publie automatiquement chaque mise à jour sur GitHub
 PAYS = "fr"                     # catalogue Apple Music utilisé
@@ -90,8 +94,9 @@ class Album:
 
 def cle(txt: str) -> str:
     """Clé de comparaison : sans accents, ponctuation ni casse ('Ms.Lauryn Hill' == 'Ms. Lauryn Hill')."""
-    txt = unicodedata.normalize("NFKD", str(txt)).encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]", "", txt.lower())
+    brut = str(txt).strip().lower()
+    txt = unicodedata.normalize("NFKD", brut).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", txt) or brut     # titres sans lettres latines : « ÷ », « 恋 »
 
 
 def nombre(v):
@@ -418,11 +423,51 @@ def depot_git_ok():
 
 
 def recuperer_github():
-    """Récupère la dernière version avant de modifier (au cas où tu as changé quelque chose ailleurs)."""
-    if depot_git_ok():
-        r = git("pull", "--ff-only", "--quiet")
-        if r.returncode:
-            print("⚠ Impossible de récupérer la version GitHub :", r.stderr.strip()[-200:])
+    """Récupère la dernière version avant de modifier. Si l'Excel a été modifié ici pendant que le
+    téléphone envoyait des notes, garde la version locale et y rejoue les notes du téléphone."""
+    if not depot_git_ok():
+        return
+    r = git("fetch", "--quiet")
+    distant = git("rev-parse", "@{u}").stdout.strip()
+    if r.returncode or not distant:
+        print("⚠ Impossible de récupérer la version GitHub :", r.stderr.strip()[-200:])
+        return
+    if git("merge-base", "--is-ancestor", distant, "HEAD").returncode == 0:
+        return                                              # rien de nouveau sur GitHub
+    modifie = git("status", "--porcelain", "--", FICHIER.name, DOSSIER_PBI.name).stdout.strip()
+    en_avance = git("rev-list", f"{distant}..HEAD").stdout.strip()
+    if modifie or en_avance:
+        fusionner_mobile(distant)
+        return
+    r = git("merge", "--ff-only", "--quiet", distant)
+    if r.returncode:
+        print("⚠ Impossible de récupérer la version GitHub :", r.stderr.strip()[-200:])
+
+
+def fusionner_mobile(distant):
+    base = git("merge-base", "HEAD", distant).stdout.strip()
+    messages = git("log", "--format=%s", f"{base}..{distant}", "--", FICHIER.name).stdout.splitlines()
+    if any(not m.startswith(MESSAGE_MOBILE) for m in messages):
+        sys.exit("⚠ L'Excel a été modifié ici ET sur GitHub (pas seulement par le téléphone) : "
+                 "à fusionner à la main, rien n'a été touché.")
+
+    def journal(rev):
+        return git("show", f"{rev}:./{DOSSIER_MOBILE}/journal.jsonl").stdout.splitlines()
+    nouveaux = [json.loads(x) for x in journal(distant)[len(journal(base)):] if x.strip()]
+
+    copie = sauvegarder(FICHIER)
+    git("checkout", "HEAD", "--", FICHIER.name, DOSSIER_PBI.name)
+    r = git("merge", "--no-edit", "-X", "ours", distant)
+    if r.returncode:
+        git("merge", "--abort")
+        shutil.copy2(copie, FICHIER)
+        sys.exit(f"⚠ Fusion avec GitHub impossible, ton Excel est intact : {(r.stderr or r.stdout).strip()[-300:]}")
+    shutil.copy2(copie, FICHIER)
+    wb = load_workbook(FICHIER)
+    appliquer_mobile(wb, nouveaux)
+    wb.calculation.fullCalcOnLoad = True
+    wb.save(FICHIER)
+    print(f"📱 {len(nouveaux)} modification(s) du téléphone ajoutée(s) à ton Excel.")
 
 
 def publier_github(message):
@@ -438,22 +483,27 @@ def publier_github(message):
 
 def ouvrir(fichier=None):
     fichier = fichier or FICHIER
-    recuperer_github()
     verrou = fichier.with_name("~$" + fichier.name)
     if verrou.exists():
         sys.exit("⚠ Le classeur est ouvert dans Excel : ferme-le puis relance.")
+    recuperer_github()
     return load_workbook(fichier)
+
+
+def sauvegarder(fichier):
+    dossier_sauv = fichier.parent / DOSSIER_SAUV.name
+    dossier_sauv.mkdir(exist_ok=True)
+    copie = dossier_sauv / f"{fichier.stem}_{datetime.now():%Y%m%d_%H%M%S}{fichier.suffix}"
+    shutil.copy2(fichier, copie)
+    for vieux in sorted(dossier_sauv.glob(f"{fichier.stem}_*"))[:-10]:   # garde les 10 dernières
+        vieux.unlink()
+    return copie
 
 
 def enregistrer(wb, fichier=None, message="Mise à jour du classement"):
     fichier = fichier or FICHIER
-    dossier_sauv = fichier.parent / DOSSIER_SAUV.name
-    dossier_sauv.mkdir(exist_ok=True)
     if fichier.exists():
-        shutil.copy2(fichier, dossier_sauv / f"{fichier.stem}_{datetime.now():%Y%m%d_%H%M%S}{fichier.suffix}")
-        sauv = sorted(dossier_sauv.glob(f"{fichier.stem}_*"))
-        for vieux in sauv[:-10]:                        # garde les 10 dernières
-            vieux.unlink()
+        sauvegarder(fichier)
     wb.calculation.fullCalcOnLoad = True                # Excel recalcule les moyennes à l'ouverture
     wb.save(fichier)
     publier_github(f"{message} ({datetime.now():%d/%m/%Y %H:%M})")
@@ -640,6 +690,93 @@ def cmd_completer():
     print(f"{modifs} album(s) complété(s).")
 
 
+# --------------------------------------------------------------------------- notes envoyées depuis le téléphone
+def meme_titre(a, b):
+    return a == b or cle(a) == cle(b)
+
+
+def trouver_son(ws, ev):
+    """Cellule du titre visé, ou None. La piste et le nombre de titres départagent les doublons
+    (ex. deux « Positions » chez Ariana Grande)."""
+    trouves = []
+    for c in range(1, ws.max_column + 1, BLOC):
+        titre = ws.cell(1, c).value
+        if titre is None or not meme_titre(str(titre).strip(), ev["album"]):
+            continue
+        lignes = [r for r in range(LIGNE_SONS, ws.max_row + 1) if str(ws.cell(r, c).value or "").strip()]
+        for p, r in enumerate(lignes, 1):
+            t = Son(str(ws.cell(r, c).value)).titre_propre
+            if meme_titre(t, ev["titre"]):
+                trouves.append(((str(titre).strip() != ev["album"], len(lignes) != ev.get("nb_titres"),
+                                 t != ev["titre"], p != ev.get("piste")), r, c))
+    if not trouves:
+        return None
+    _, r, c = min(trouves)
+    return ws.cell(r, c)
+
+
+def appliquer_note(wb, ev):
+    note = ev["note"]
+    if note is not None and (isinstance(note, bool) or not isinstance(note, (int, float)) or not 0 <= note <= 10):
+        return "note invalide"
+    feuille = trouver_feuille(wb, ev["artiste"]) or trouver_feuille(wb, nom_feuille(ev["artiste"]))
+    cell = trouver_son(wb[feuille], ev) if feuille else None
+    if cell is None:
+        return "introuvable"
+    wb[feuille].cell(cell.row, cell.column + 1).value = note
+    son = Son(str(cell.value))
+    if son.favori != bool(ev.get("favori")):
+        cell.value = son.titre_propre + ("*" if ev.get("favori") else "")
+    return "ok"
+
+
+def appliquer_album(wb, ev):
+    genre = ev.get("genre") or ""
+    alb = Album(str(ev["album"]).strip(), STYLES.get(genre.lower(), genre or None), ev.get("annee"),
+                [Son(str(t["titre"]), None, t.get("featuring") or None) for t in ev["titres"]])
+    return "ok" if ajouter_album(wb, ev["artiste"], alb) else "existe déjà"
+
+
+def appliquer_mobile(wb, evenements):
+    """Applique les événements dans l'ordre et note le résultat de chacun dans ev["statut"]."""
+    for ev in evenements:
+        try:
+            ev["statut"] = {"note": appliquer_note, "album": appliquer_album}[ev["type"]](wb, ev)
+        except (KeyError, TypeError, ValueError, AttributeError) as e:
+            ev["statut"] = f"invalide ({type(e).__name__})"
+        if ev["statut"] != "ok":
+            print(f"  ? {ev.get('artiste')} — {ev.get('album')} — {ev.get('titre', '')} : {ev['statut']}")
+
+
+def cmd_mobile():
+    """Écrit les notes en attente dans l'Excel. Ne publie rien : le workflow GitHub s'en charge."""
+    global GITHUB_AUTO
+    GITHUB_AUTO = False
+    dossier = FICHIER.parent / DOSSIER_MOBILE
+    fichiers = sorted((dossier / "attente").glob("*.json"))
+    if not fichiers:
+        print("Aucune note en attente.")
+        return
+    evenements = []
+    for f in fichiers:
+        try:
+            lot = json.loads(f.read_text(encoding="utf-8"))["evenements"]
+            evenements += [e if isinstance(e, dict) else {"brut": e} for e in lot]
+        except (ValueError, KeyError, TypeError) as e:
+            print(f"⚠ {f.name} illisible, ignoré ({e})")
+            evenements.append({"type": "illisible", "fichier": f.name})
+    wb = ouvrir()
+    appliquer_mobile(wb, evenements)
+    mise_a_jour(wb)
+    enregistrer(wb)
+    with open(dossier / "journal.jsonl", "a", encoding="utf-8", newline="\n") as j:
+        for ev in evenements:
+            j.write(json.dumps(ev, ensure_ascii=False) + "\n")
+    for f in fichiers:
+        f.unlink()
+    print(f"📱 {sum(e['statut'] == 'ok' for e in evenements)}/{len(evenements)} modification(s) appliquée(s).")
+
+
 # --------------------------------------------------------------------------- interface
 def menu():
     while True:
@@ -652,7 +789,7 @@ def menu():
 
 def menu_une_fois():
     print("\n🎵  Bot musique\n  1. Ajouter un album\n  2. Ajouter des albums d'un artiste (discographie)\n"
-          "  3. Mettre à jour Sommaire / Collection / Power BI\n"
+          "  3. Mettre à jour (récupère aussi les notes du téléphone)\n"
           "  4. Compléter les années / styles manquants\n  5. Quitter")
     c = input("Choix : ").strip()
     if c == "1":
@@ -683,6 +820,7 @@ def main():
     sp.add_parser("maj", help="trier, régénérer Sommaire + Collection, exporter Power BI")
     sp.add_parser("export", help="exporter uniquement les CSV Power BI")
     sp.add_parser("completer", help="récupérer années/styles manquants depuis Apple Music")
+    sp.add_parser("mobile", help="écrire dans l'Excel les notes envoyées par l'appli téléphone")
     args = p.parse_args()
     global FICHIER
     if args.fichier:
@@ -698,6 +836,8 @@ def main():
         print(exporter(collecter(wb), FICHIER.parent / DOSSIER_PBI.name, lire_collection(wb)))
     elif args.cmd == "completer":
         cmd_completer()
+    elif args.cmd == "mobile":
+        cmd_mobile()
     else:
         menu()
 

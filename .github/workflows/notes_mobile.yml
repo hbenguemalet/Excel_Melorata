@@ -1,0 +1,46 @@
+name: Notes du téléphone
+
+# L'appli dépose un fichier dans notes_mobile/attente/ ; le bot l'écrit dans l'Excel.
+on:
+  push:
+    branches: [main]
+    paths: ["notes_mobile/attente/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notes-mobile
+  cancel-in-progress: false
+
+jobs:
+  appliquer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Paris
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Appliquer et publier
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Si une autre note arrive pendant le calcul, le push est refusé : on repart de la dernière version.
+          for essai in 1 2 3 4 5; do
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+            python bot_musique.py mobile
+            git add -A Artistes.xlsx powerbi notes_mobile
+            if git diff --cached --quiet; then exit 0; fi
+            git commit --quiet -m "Notes du téléphone ($(date +'%d/%m/%Y %H:%M'))"
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            sleep $((essai * 3))
+          done
+          exit 1

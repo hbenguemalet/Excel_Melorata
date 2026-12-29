@@ -33,6 +33,23 @@ python bot_musique.py maj                  # trie par année, régénère Sommai
 ```
 Excel doit être fermé pendant l'exécution. Une sauvegarde horodatée est faite à chaque écriture (10 gardées).
 
+## Noter depuis le téléphone
+Une appli web (`docs/`) permet de noter les titres, de mettre des favoris et d'ajouter des albums. Pas de serveur :
+```
+Téléphone ──► notes_mobile/attente/*.json (GitHub) ──► GitHub Actions : bot_musique.py mobile ──► Artistes.xlsx + CSV
+```
+**Installation (une fois)**
+1. Sur GitHub : Settings → Pages → *Deploy from a branch* → `main` / `docs`.
+2. Sur le téléphone : ouvrir https://hbenguemalet.github.io/Excel_Melorata/ puis « Ajouter à l'écran d'accueil ».
+3. Depuis l'icône, dans Réglages : créer un jeton GitHub limité à ce dépôt (Contents : Read and write) et le coller.
+
+**À savoir**
+- Les notes partent 15 s après la dernière modification ; sans connexion, elles attendent dans le téléphone.
+- Avant d'ouvrir l'Excel sur le PC, lancer le bot (choix 3) pour récupérer les notes du téléphone.
+- Si l'Excel a aussi été modifié sur le PC, le bot garde ces modifications et y ajoute celles du téléphone
+  (le téléphone gagne si le même titre a été noté des deux côtés).
+- `notes_mobile/journal.jsonl` garde l'historique de tout ce qui vient du téléphone.
+
 ## Conventions de saisie
 - Ligne 1 : album | style | année — ligne 3 : en-têtes + moyenne — à partir de la ligne 4 : titres
 - Un `*` à la fin d'un titre = favori (remonte dans « Meilleurs sons »)
