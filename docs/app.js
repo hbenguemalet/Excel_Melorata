@@ -356,14 +356,16 @@ function vueAjouter() {
     document.activeElement?.blur();
     info.textContent = 'Recherche…'; liste.replaceChildren();
     try {
-      recherche.resultats = (await apple('search', { term: recherche.ajout, entity: 'album', limit: 40 })).filter(r => r.collectionName && r.artistName);
+      const lien = recherche.ajout.match(/music\.apple\.com\/\S*?\/album\/(?:[^/\s]+\/)?(\d+)/);
+      recherche.resultats = (await (lien ? apple('lookup', { id: lien[1] })
+        : apple('search', { term: recherche.ajout, entity: 'album', limit: 40 }))).filter(r => r.collectionName && r.artistName);
       montrer();
-    } catch (err) { info.textContent = err.message; }
+    } catch (err) { info.textContent = `${err.message}. Réessaie dans une minute, ou colle ici le lien de l’album copié depuis Apple Music.`; }
   };
   montrer();
   return [el('h1', {}, 'Ajouter un album'),
     el('form', { onsubmit: chercher },
-      el('input', { id: 'qa', type: 'search', enterkeyhint: 'search', placeholder: 'Ex. SZA SOS', 'aria-label': 'Chercher sur Apple Music', value: recherche.ajout, oninput: e => { recherche.ajout = e.target.value; } }),
+      el('input', { id: 'qa', type: 'search', enterkeyhint: 'search', placeholder: 'Artiste, album ou lien Apple Music', 'aria-label': 'Chercher sur Apple Music', value: recherche.ajout, oninput: e => { recherche.ajout = e.target.value; } }),
       el('div', { class: 'actions' }, el('button', { class: 'fort' }, 'Chercher sur Apple Music'))),
     info, liste];
 }
