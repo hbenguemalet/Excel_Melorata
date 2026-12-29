@@ -50,6 +50,10 @@ Téléphone ──► notes_mobile/attente/*.json (GitHub) ──► GitHub Acti
   (le téléphone gagne si le même titre a été noté des deux côtés).
 - `notes_mobile/journal.jsonl` garde l'historique de tout ce qui vient du téléphone.
 
+## Envoyer l'Excel vers Melorata
+L'import de Melorata (https://melorata.com/import) lit directement `Artistes.xlsx`. Les deux liens utiles sont dans
+les Réglages de l'appli téléphone.
+
 ## Conventions de saisie
 - Ligne 1 : album | style | année — ligne 3 : en-têtes + moyenne — à partir de la ligne 4 : titres
 - Un `*` à la fin d'un titre = favori (remonte dans « Meilleurs sons »)
