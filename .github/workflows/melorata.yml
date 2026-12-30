@@ -1,0 +1,64 @@
+name: Synchro Melorata
+
+# Chaque nuit, une fois la première synchro validée à la main (action « synchroniser »).
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "aperçu = ne modifie rien"
+        type: choice
+        options: [aperçu, synchroniser]
+        default: aperçu
+      garder:
+        description: "Notes différentes des deux côtés : laquelle garder ?"
+        type: choice
+        options: [ne rien changer, excel, melorata]
+        default: ne rien changer
+
+permissions:
+  contents: write
+
+concurrency:
+  group: melorata
+  cancel-in-progress: false
+
+jobs:
+  synchro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Europe/Paris
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Synchroniser et publier
+        env:
+          MELORATA_KEY: ${{ secrets.MELORATA_KEY }}
+          ACTION: ${{ inputs.action }}
+          GARDER: ${{ inputs.garder }}
+        run: |
+          if [ "$ACTION" = "aperçu" ]; then python synchro_melorata.py; exit 0; fi
+          options=(--quotidien)
+          if [ "$ACTION" = "synchroniser" ]; then options=(--reel); fi
+          case "$GARDER" in excel|melorata) options+=(--garder "$GARDER");; esac
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Si l'Excel change pendant le calcul, le push est refusé : on repart de la dernière version.
+          for essai in 1 2 3; do
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+            python synchro_melorata.py "${options[@]}"
+            git add -A Artistes.xlsx powerbi notes_mobile melorata
+            if git diff --cached --quiet; then exit 0; fi
+            git commit --quiet -m "Synchro Melorata ($(date +'%d/%m/%Y %H:%M'))"
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            sleep $((essai * 5))
+          done
+          exit 1

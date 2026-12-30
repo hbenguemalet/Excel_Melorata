@@ -35,6 +35,7 @@ DOSSIER_PBI = DOSSIER / "powerbi"
 DOSSIER_SAUV = DOSSIER / "sauvegardes"
 DOSSIER_MOBILE = "notes_mobile"  # attente/*.json (envoyés par l'appli) puis journal.jsonl (déjà appliqués)
 MESSAGE_MOBILE = "Notes du téléphone"
+MESSAGE_MELORATA = "Synchro Melorata"
 GITHUB_REPO = "https://github.com/hbenguemalet/Excel_Melorata"
 GITHUB_AUTO = True              # publie automatiquement chaque mise à jour sur GitHub
 PAYS = "fr"                     # catalogue Apple Music utilisé
@@ -447,8 +448,8 @@ def recuperer_github():
 def fusionner_mobile(distant):
     base = git("merge-base", "HEAD", distant).stdout.strip()
     messages = git("log", "--format=%s", f"{base}..{distant}", "--", FICHIER.name).stdout.splitlines()
-    if any(not m.startswith(MESSAGE_MOBILE) for m in messages):
-        sys.exit("⚠ L'Excel a été modifié ici ET sur GitHub (pas seulement par le téléphone) : "
+    if any(not m.startswith((MESSAGE_MOBILE, MESSAGE_MELORATA)) for m in messages):
+        sys.exit("⚠ L'Excel a été modifié ici ET sur GitHub (pas seulement par le téléphone ou Melorata) : "
                  "à fusionner à la main, rien n'a été touché.")
 
     def journal(rev):
@@ -467,7 +468,7 @@ def fusionner_mobile(distant):
     appliquer_mobile(wb, nouveaux)
     wb.calculation.fullCalcOnLoad = True
     wb.save(FICHIER)
-    print(f"📱 {len(nouveaux)} modification(s) du téléphone ajoutée(s) à ton Excel.")
+    print(f"📱 {len(nouveaux)} modification(s) du téléphone / de Melorata ajoutée(s) à ton Excel.")
 
 
 def publier_github(message):
@@ -725,7 +726,7 @@ def appliquer_note(wb, ev):
         return "introuvable"
     wb[feuille].cell(cell.row, cell.column + 1).value = note
     son = Son(str(cell.value))
-    if son.favori != bool(ev.get("favori")):
+    if "favori" in ev and son.favori != bool(ev["favori"]):   # Melorata n'envoie pas de favori
         cell.value = son.titre_propre + ("*" if ev.get("favori") else "")
     return "ok"
 
@@ -737,15 +738,35 @@ def appliquer_album(wb, ev):
     return "ok" if ajouter_album(wb, ev["artiste"], alb) else "existe déjà"
 
 
+def appliquer_titre(wb, ev):
+    """Ajoute un titre à un album créé par la synchro Melorata (noté là-bas en plusieurs fois)."""
+    ws = wb[trouver_feuille(wb, ev["artiste"])]
+    albums = lire_feuille(ws)
+    alb = next(a for a in albums if meme_titre(a.titre, ev["album"]))
+    if any(meme_titre(s.titre_propre, ev["titre"]) for s in alb.sons):
+        return "existe déjà"
+    alb.sons.insert(min(max(ev.get("position", 10**6), 0), len(alb.sons)), Son(ev["titre"], None, ev.get("featuring") or None))
+    ecrire_feuille(ws, albums)
+    return "ok"
+
+
 def appliquer_mobile(wb, evenements):
     """Applique les événements dans l'ordre et note le résultat de chacun dans ev["statut"]."""
     for ev in evenements:
         try:
-            ev["statut"] = {"note": appliquer_note, "album": appliquer_album}[ev["type"]](wb, ev)
-        except (KeyError, TypeError, ValueError, AttributeError) as e:
+            ev["statut"] = {"note": appliquer_note, "album": appliquer_album, "titre": appliquer_titre}[ev["type"]](wb, ev)
+        except (KeyError, TypeError, ValueError, AttributeError, StopIteration) as e:
             ev["statut"] = f"invalide ({type(e).__name__})"
         if ev["statut"] != "ok":
             print(f"  ? {ev.get('artiste')} — {ev.get('album')} — {ev.get('titre', '')} : {ev['statut']}")
+
+
+def ajouter_journal(evenements):
+    dossier = FICHIER.parent / DOSSIER_MOBILE
+    dossier.mkdir(exist_ok=True)
+    with open(dossier / "journal.jsonl", "a", encoding="utf-8", newline="\n") as j:
+        for ev in evenements:
+            j.write(json.dumps(ev, ensure_ascii=False) + "\n")
 
 
 def cmd_mobile():
@@ -769,9 +790,7 @@ def cmd_mobile():
     appliquer_mobile(wb, evenements)
     mise_a_jour(wb)
     enregistrer(wb)
-    with open(dossier / "journal.jsonl", "a", encoding="utf-8", newline="\n") as j:
-        for ev in evenements:
-            j.write(json.dumps(ev, ensure_ascii=False) + "\n")
+    ajouter_journal(evenements)
     for f in fichiers:
         f.unlink()
     print(f"📱 {sum(e['statut'] == 'ok' for e in evenements)}/{len(evenements)} modification(s) appliquée(s).")

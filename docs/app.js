@@ -401,10 +401,9 @@ function vueReglages() {
           ecrire('envoyes', lire('envoyes', []).filter(e => Date.now() - e.envoye <= RETARD));
           construire(); etat(); afficher();
         } }, 'Garder l’Excel'))),
-    el('h2', {}, 'Envoyer vers Melorata'),
-    el('ol', {}, el('li', {}, el('a', { href: `https://github.com/${DEPOT}/raw/${BRANCHE}/Artistes.xlsx`, target: '_blank', rel: 'noopener' }, 'Télécharge l’Excel à jour')),
-      el('li', {}, el('a', { href: 'https://melorata.com/import', target: '_blank', rel: 'noopener' }, 'Ouvre l’import Melorata'), ' et choisis ce fichier.')),
-    el('p', { class: 'doux' }, 'Tes dernières notes y sont quelques minutes après leur envoi.'),
+    el('h2', {}, 'Melorata'),
+    el('p', {}, 'L’Excel et Melorata se synchronisent chaque nuit. ',
+      el('a', { href: `https://github.com/${DEPOT}/actions/workflows/melorata.yml`, target: '_blank', rel: 'noopener' }, 'Lancer maintenant ou voir le dernier rapport')),
     el('h2', {}, jeton ? 'Changer le jeton' : 'Connecter GitHub'),
     el('ol', {}, el('li', {}, el('a', { href: creer, target: '_blank', rel: 'noopener' }, 'Crée un jeton GitHub')),
       el('li', {}, `Dans « Repository access », choisis « Only select repositories » puis ${nom}.`),

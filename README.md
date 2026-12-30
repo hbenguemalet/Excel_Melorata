@@ -50,9 +50,22 @@ Téléphone ──► notes_mobile/attente/*.json (GitHub) ──► GitHub Acti
   (le téléphone gagne si le même titre a été noté des deux côtés).
 - `notes_mobile/journal.jsonl` garde l'historique de tout ce qui vient du téléphone.
 
-## Envoyer l'Excel vers Melorata
-L'import de Melorata (https://melorata.com/import) lit directement `Artistes.xlsx`. Les deux liens utiles sont dans
-les Réglages de l'appli téléphone.
+## Synchro avec Melorata
+`synchro_melorata.py` garde l'Excel et mon compte [Melorata](https://melorata.com) à jour dans les deux sens, chaque nuit
+(`.github/workflows/melorata.yml`), avec l'API de synchro ouverte par son développeur.
+
+**Première fois**
+1. Melorata : Réglages → Confidentialité → « Clé de synchronisation » → « Créer une clé ».
+2. GitHub : Settings → Secrets and variables → Actions → New repository secret, nom `MELORATA_KEY`.
+3. GitHub : Actions → Synchro Melorata → Run workflow → `aperçu`. Rien n'est modifié ; le rapport s'affiche dans le résumé.
+4. Si le rapport convient : Run workflow → `synchroniser`. La synchro tourne ensuite toute seule chaque nuit.
+
+**Règles**
+- Le côté modifié depuis la dernière synchro gagne ; si les deux ont changé, Melorata gagne.
+- Notes différentes dès le départ : listées, rien n'est changé. Corriger la note du mauvais côté, ou choisir `excel` / `melorata` dans « garder ».
+- Une case vide n'efface rien. La note d'un album reste la moyenne de ses titres.
+- Rien n'est deviné : les titres introuvables sont listés. Pour un nom écrit autrement, compléter `melorata/correspondances.json`.
+- Les albums et EP notés sur Melorata sont ajoutés à l'Excel avec leurs titres notés ; les singles sont seulement listés.
 
 ## Conventions de saisie
 - Ligne 1 : album | style | année — ligne 3 : en-têtes + moyenne — à partir de la ligne 4 : titres
