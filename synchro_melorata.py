@@ -124,7 +124,7 @@ def associer(lignes, notes, connus):
     for l in lignes:
         l["id"] = connus.get(l["cle"])
         trouves = next((x for x in (index.get((cle(l["nom_artiste"]), cle(n), l["t"])) for n in l["noms_album"]) if x), set())
-        if l["id"] is not None or not trouves:
+        if l["id"] is not None or not (trouves or l["double"]):    # titre en double : jamais envoyé par son seul nom
             continue
         if l["double"] or len({t for t, _ in trouves}) > 1:       # même titre deux fois : la piste doit coller
             trouves = {(t, p) for t, p in trouves if p == l["piste"]}
