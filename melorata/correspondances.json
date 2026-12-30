@@ -4,5 +4,141 @@
     "Mary J. Blidge": "Mary J. Blige",
     "Freddy Jackson": "Freddie Jackson"
   },
-  "albums": {}
+  "albums": {
+    "Beyoncé": {
+      "B'Day": [
+        "B'Day Deluxe Edition"
+      ],
+      "I AM...SASHA FIERCE": [
+        "I AM...SASHA FIERCE - Platinum Edition"
+      ]
+    },
+    "Kanye West": {
+      "The Late Registration": [
+        "Late Registration"
+      ],
+      "Donda": [
+        "Donda (Deluxe)"
+      ]
+    },
+    "Brent Faiyaz": {
+      "Icon": [
+        "Icon (Director's Cut)"
+      ]
+    },
+    "Baby Keem": {
+      "The Melodic Blue": [
+        "The Melodic Blue (Deluxe)"
+      ]
+    },
+    "Kali Uchis": {
+      "Sin Miedo": [
+        "Sin Miedo (del Amor y Otros Demonios) ∞ [Deluxe Version]"
+      ],
+      "ORQUÍDEAS": [
+        "ORQUÍDEAS PARTE 2 (Deluxe)"
+      ]
+    },
+    "Alicia Keys": {
+      "As I Am": [
+        "As I Am (Expanded Edition)"
+      ],
+      "Element of Freedom": [
+        "The Element Of Freedom"
+      ]
+    },
+    "Anita Baker": {
+      "Rupture": [
+        "Rapture"
+      ]
+    },
+    "Doja Cat": {
+      "Planet Her": [
+        "Planet Her (Deluxe)"
+      ]
+    },
+    "Daniel Caesar": {
+      "NEVER ENOUGH": [
+        "NEVER ENOUGH (Bonus Version)"
+      ]
+    },
+    "DAngelo": {
+      "Brown Sugar": [
+        "Brown Sugar (Deluxe Edition)"
+      ]
+    }
+  },
+  "titres": {
+    "Adele": {
+      "Stangers By Nature": "Strangers By Nature"
+    },
+    "Beyoncé": {
+      "That's How I Like It": "That's How You Like It (feat. JAY-Z)",
+      "Inch": "6 Inch (feat. The Weeknd)",
+      "Get Me Bodied": "Get Me Bodied - Extended Mix",
+      "Freakdum Dress": "Freakum Dress",
+      "Sattelites": "Satellites",
+      "Single Ladies": "Single Ladies (Put a Ring on It)",
+      "Video Phones": "Video Phone"
+    },
+    "Kanye West": {
+      "Throught The Wire": "Through The Wire",
+      "So Appaled": "So Appalled",
+      "Father Stretch My Hand Pt. 1": "Father Stretch My Hands Pt. 1",
+      "No More Party In LA": "No More Parties In LA",
+      "Use This Gopel": "Use This Gospel",
+      "Diamonds From Sierra Leone": "Diamonds From Sierra Leone - Bonus Track",
+      "Keep My Spirit": "Keep My Spirit Alive",
+      "Keep My Spirit Pt. 2": "Keep My Spirit Alive pt 2"
+    },
+    "Erykah Badu": {
+      "You Loving Me": "You Loving Me (Session)",
+      "Amerykah Promise": "Amerykahn Promise",
+      "Afro": "Afro - Freestyle Skit"
+    },
+    "Brent Faiyaz": {
+      "Burn One (Interlude)": "Burn One",
+      "First Word Problemz / Nobody Carez": "First World Problemz / Nobody Carez",
+      "Forever Your": "Forever Yours",
+      "full moon (fall in tokyo)": "full moon. (fall in tokyo) [bonus track]",
+      "1 for you (spring in new york)": "1 for you. (spring in new york) [bonus track]"
+    },
+    "Bruno Mars": {
+      "Smoking Out The Window": "Smokin Out The Window"
+    },
+    "Michael Jackson": {
+      "Rock With You": "Rock with You - Single Version",
+      "Working Day And Night": "Workin' Day and Night",
+      "In The Closest": "In the Closet"
+    },
+    "Baby Keem": {
+      "Birds & Bees": "Birds & the Bees"
+    },
+    "Charlie Puth": {
+      "Throught It All": "Through It All",
+      "When You're Sad": "When You’re Sad I’m Sad"
+    },
+    "Kali Uchis": {
+      "Body Language": "Body Language - Intro",
+      "Gotta Get Up": "Gotta Get Up - Interlude",
+      "Coming Home": "Coming Home - Interlude",
+      "Come Te Quiero Yo": "Como Te Quiero Yo",
+      "Not Too Late": "Not Too Late (interlude)"
+    },
+    "Marvin Gaye": {
+      "Mercy Mercy Me": "Mercy Mercy Me (The Ecology)"
+    },
+    "Alicia Keys": {
+      "Try Sleeping with a Broken": "Try Sleeping with a Broken Heart"
+    },
+    "Anita Baker": {
+      "Caught Up In The Rapture Of Love": "Caught Up in the Rapture"
+    },
+    "DAngelo": {
+      "Jonz In My Benz": "Jonz In My Bonz",
+      "Me And Those Dreamin' Eyes Of Mine": "Me And Those Dreamin' Eyes Of Mine - Def Squad Remix",
+      "Cruisin'": "Cruisin' - Cut The Sax Remix",
+      "Lady": "Lady - Just Tha Beat Mix"
+    }
+  }
 }

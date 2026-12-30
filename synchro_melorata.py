@@ -17,7 +17,9 @@ Règles :
 
 melorata/etat.json            les notes vues à la dernière synchro
 melorata/correspondances.json les noms écrits autrement sur Melorata :
-    {"artistes": {"nom Excel": "nom Melorata"}, "albums": {"artiste Excel": {"titre Excel": "titre Melorata"}}}
+    {"artistes": {"nom Excel": "nom Melorata"},
+     "albums": {"artiste Excel": {"album Excel": ["autre nom sur Melorata", ...]}},
+     "titres": {"artiste Excel": {"titre Excel": "titre Melorata"}}}
 """
 from __future__ import annotations
 
@@ -77,12 +79,17 @@ class Noms:
     def __init__(self, brut):
         self.artistes = brut.get("artistes", {})
         self.albums = brut.get("albums", {})
+        self.titres = brut.get("titres", {})
 
     def artiste(self, feuille):
         return self.artistes.get(feuille, feuille)
 
     def album(self, feuille, titre):
-        return self.albums.get(feuille, {}).get(titre, titre)
+        """Noms possibles sur Melorata, celui de l'Excel en premier."""
+        return [titre.rstrip("*").strip(), *self.albums.get(feuille, {}).get(titre, [])]
+
+    def titre(self, feuille, titre):
+        return self.titres.get(feuille, {}).get(titre, titre)
 
 
 def lire_lignes(wb, noms):
@@ -92,16 +99,17 @@ def lire_lignes(wb, noms):
         vus = Counter()
         for a in albums:
             vus[cle(a.titre)] += 1
-            titres = Counter(cle_titre(s.titre_propre) for s in a.sons)
+            titres = Counter(cle_titre(noms.titre(feuille, s.titre_propre)) for s in a.sons)
             occ = Counter()
             for p, s in enumerate(a.sons, 1):
-                t = cle_titre(s.titre_propre)
+                t = cle_titre(noms.titre(feuille, s.titre_propre))
                 occ[t] += 1
                 lignes.append({
                     "cle": f"{feuille}|{a.titre}|{vus[cle(a.titre)]}|{s.titre_propre}|{occ[t]}",
                     "feuille": feuille, "album": a.titre, "nb": len(a.sons), "piste": p, "titre": s.titre_propre,
                     "x": s.note, "double": titres[t] > 1, "id": None,
-                    "nom": (cle(noms.artiste(feuille)), cle(noms.album(feuille, a.titre)), t)})
+                    "t": t, "nom_artiste": noms.artiste(feuille), "nom_titre": noms.titre(feuille, s.titre_propre),
+                    "noms_album": noms.album(feuille, a.titre)})
     return lignes
 
 
@@ -114,7 +122,7 @@ def associer(lignes, notes, connus):
     ambigus = []
     for l in lignes:
         l["id"] = connus.get(l["cle"])
-        trouves = index.get(l["nom"], set())
+        trouves = next((x for x in (index.get((cle(l["nom_artiste"]), cle(n), l["t"])) for n in l["noms_album"]) if x), set())
         if l["id"] is not None or not trouves:
             continue
         if l["double"] or len({t for t, _ in trouves}) > 1:       # même titre deux fois : la piste doit coller
@@ -146,7 +154,7 @@ def decider(lignes, notes, etat, garder):
         if l["id"] is not None:
             groupes[l["id"]].append(l)
         elif l["x"] is not None and not l.get("ambigu"):
-            pousser({"artist": l["nom_artiste"], "album": l["nom_album"], "track": l["titre"], "rating": l["x"]}, [l])
+            pousser({"artist": l["nom_artiste"], "album": l["noms_album"][0], "track": l["nom_titre"], "rating": l["x"]}, [l])
 
     for tid, ls in groupes.items():
         m = m_de.get(tid)
@@ -191,8 +199,9 @@ def nouveaux_albums(wb, lignes, notes, etat, noms):
     albums = defaultdict(dict)                                   # feuille -> {clé album Melorata: titre Excel}
     titres = defaultdict(set)
     for l in lignes:
-        albums[l["feuille"]][l["nom"][1]] = l["album"]
-        titres[l["feuille"]].add(l["nom"][2])
+        for n in l["noms_album"]:
+            albums[l["feuille"]][cle(n)] = l["album"]
+        titres[l["feuille"]].add(l["t"])
 
     def feuille_de(n):
         for a in n["artists"]:
@@ -214,7 +223,7 @@ def nouveaux_albums(wb, lignes, notes, etat, noms):
             continue
         titre_excel = albums[f][cle(deja["album"])]
         if f"{f}|{cle(titre_excel)}" not in crees or cle_titre(n["track"]) in {
-                l["nom"][2] for l in lignes if l["feuille"] == f and l["album"] == titre_excel}:
+                l["t"] for l in lignes if l["feuille"] == f and l["album"] == titre_excel}:
             verifier.append((n, f, deja["album"], "l'album est dans l'Excel mais pas ce titre (écrit autrement ?)"))
         else:
             evts.append(evt_titre(n, f, titre_excel, deja))
@@ -269,6 +278,34 @@ def completer_infos(evts):
             ev["annee"], ev["genre"] = int(r["releaseDate"][:4]) if r.get("releaseDate") else None, r.get("primaryGenreName")
 
 
+EDITIONS = ("(Deluxe)", "(Deluxe Edition)", "(Deluxe Version)", "Deluxe", "(Expanded Edition)", "(Expanded)", "(Extended)",
+            "(Bonus Track Version)", "(Bonus Version)", "(Remastered)", "(Remastered Edition)", "(Special Edition)",
+            "(International Version)", "(Reloaded)", "(Explicit)", "EP", "- EP", "(Standard)")
+
+
+def chercher_noms(resultats):
+    """Aperçu seulement : essaie (sans rien enregistrer) les noms d'édition courants des albums introuvables."""
+    par_album = defaultdict(list)
+    for corps, ls, res in resultats:
+        if res["status"] == "not_found":
+            par_album[(ls[0]["feuille"], ls[0]["album"])].append((corps, ls))
+    essais = []
+    for (_, alb), sons in par_album.items():
+        if len(sons) < 3:                                        # un ou deux titres : c'est le titre qui diffère
+            continue
+        nom = sons[0][0]["album"]
+        nu = nom.split(" (")[0].split(" [")[0].split(" - ")[0]
+        variantes = {f"{b} {e}" for b in (nom, nu) for e in EDITIONS} | {nu, f"The {nu}", nu.removeprefix("The ")} - {nom}
+        essais += [({**c, "album": v}, ls) for v in sorted(variantes) for c, ls in (sons[0], sons[-1])]
+        for art in {sons[0][0]["artist"].removeprefix("Ms.").strip()} - {sons[0][0]["artist"]}:
+            essais += [({**c, "artist": art}, ls) for c, ls in (sons[0], sons[-1])]
+    trouves = {}
+    for corps, ls, res in envoyer(essais, simulation=True):
+        if res["status"] != "not_found":
+            trouves[(ls[0]["feuille"], ls[0]["album"], corps["artist"], corps["album"])] = 1
+    return [f"{f} · {a} → {art} · {alb}" for f, a, art, alb in trouves]
+
+
 # --------------------------------------------------------------------------- rapport
 def fr(n):
     return "–" if n is None else f"{n:g}".replace(".", ",")
@@ -315,13 +352,16 @@ def synchroniser(reel=False, garder=None):
     notes = appel("GET")["ratings"]
     wb = bot.ouvrir()
     lignes = lire_lignes(wb, noms)
-    for l in lignes:
-        l["nom_artiste"], l["nom_album"] = noms.artiste(l["feuille"]), noms.album(l["feuille"], l["album"]).rstrip("*").strip()
     ambigus = associer(lignes, notes, connus)
     envois, ecrire, litiges, refusees = decider(lignes, notes, etat, garder)
 
     m_final = {str(n["track_id"]): n["rating"] for n in notes}
     resultats = envoyer(envois, simulation=not reel)
+    for i in range(1, max((len(l["noms_album"]) for l in lignes), default=1)):    # autres noms connus de l'album
+        rates = [r for r in resultats if r[2]["status"] == "not_found" and "album" in r[0] and len(r[1][0]["noms_album"]) > i]
+        if rates:
+            resultats = [r for r in resultats if r not in rates] + envoyer(
+                [({**c, "album": ls[0]["noms_album"][i]}, ls) for c, ls, _ in rates], simulation=not reel)
     renvois = []
     for corps, ls, res in resultats:
         if res["status"] == "conflict":
@@ -371,6 +411,7 @@ def synchroniser(reel=False, garder=None):
     if len(r.txt) == 1:
         r.txt.append("Tout est déjà à jour des deux côtés.")
     if not reel:
+        r.liste("Noms possibles des albums introuvables", chercher_noms(resultats))
         r.sortir()
         return
 
