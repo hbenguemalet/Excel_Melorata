@@ -66,6 +66,19 @@
       "Brown Sugar": [
         "Brown Sugar (Deluxe Edition)"
       ]
+    },
+    "Hiroshi Sato": {
+      "Awakening": [
+        "Awakening (Special Edition)"
+      ]
+    },
+    "Rihanna": {
+      "Good Girl Gone Bad": [
+        "Good Girl Gone Bad (Reloaded)"
+      ],
+      "Anti": [
+        "Anti (Deluxe)"
+      ]
     }
   },
   "titres": {
@@ -139,6 +152,23 @@
       "Me And Those Dreamin' Eyes Of Mine": "Me And Those Dreamin' Eyes Of Mine - Def Squad Remix",
       "Cruisin'": "Cruisin' - Cut The Sax Remix",
       "Lady": "Lady - Just Tha Beat Mix"
+    },
+    "SZA": {
+      "Love Glore": "Love Galore",
+      "Garden (Say It Like That)": "Garden (Say It Like Dat)"
+    },
+    "Solange": {
+      "Bordeline": "Borderline (An Ode to Self Care)"
+    },
+    "Sade": {
+      "Siempre Hay Ezperanza": "Siempre Hay Esperanza",
+      "Hang On To Your Love (Love Version)": "Hang On to Your Love"
+    },
+    "Sonder": {
+      "Indonesian Fantaisies": "Indonesian Fantasies"
+    },
+    "Steve Lacy": {
+      "Amandia's Interlude": "Amandla's Interlude"
     }
   }
 }
