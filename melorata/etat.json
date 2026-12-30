@@ -2838,7 +2838,7 @@
 },
 "Hiroshi Sato|Awakening|1|Awakening|2": {
 "id": 17618,
-"x": 8.0
+"x": 6.5
 },
 "Hiroshi Sato|Awakening|1|Blue and moody music (Wendy's Version)|1": {
 "id": 17628,
@@ -4785,7 +4785,7 @@
 "x": 7.5
 },
 "Rihanna|A Girl Like Me|1|Dem Haters|1": {
-"id": null,
+"id": 17252,
 "x": 6.5
 },
 "Rihanna|A Girl Like Me|1|Final Goodbye|1": {
@@ -4957,7 +4957,7 @@
 "x": 8.0
 },
 "Rihanna|Loud|1|Love The Way You Lie|1": {
-"id": null,
+"id": 17313,
 "x": 7.0
 },
 "Rihanna|Loud|1|Man Down|1": {
@@ -7186,7 +7186,7 @@
 "17615": 9.0,
 "17616": 10.0,
 "17617": 9.5,
-"17618": 8.0,
+"17618": 6.5,
 "17619": 10.0,
 "17628": 10.0,
 "1788": 7.5,
