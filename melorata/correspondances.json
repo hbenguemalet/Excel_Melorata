@@ -2,7 +2,8 @@
   "artistes": {
     "Pati Labelle": "Patti LaBelle",
     "Mary J. Blidge": "Mary J. Blige",
-    "Freddy Jackson": "Freddie Jackson"
+    "Freddy Jackson": "Freddie Jackson",
+    "Princesse Lover": "Princess Lover"
   },
   "albums": {
     "Beyoncé": {
@@ -45,6 +46,9 @@
       ],
       "Element of Freedom": [
         "The Element Of Freedom"
+      ],
+      "KEYS": [
+        "KEYS II"
       ]
     },
     "Anita Baker": {
@@ -78,6 +82,43 @@
       ],
       "Anti": [
         "Anti (Deluxe)"
+      ],
+      "Talk That Talk (Deluxe)": [
+        "Talk That Talk (Deluxe Explicit)",
+        "Talk That Talk",
+        "Talk That Talk (Explicit)"
+      ]
+    },
+    "SZA": {
+      "CTRL": [
+        "Ctrl (Deluxe)"
+      ],
+      "SOS": [
+        "SOS Deluxe: LANA"
+      ],
+      "LANA": [
+        "SOS Deluxe: LANA"
+      ]
+    },
+    "Usher": {
+      "Confessions": [
+        "Confessions (Expanded Edition)",
+        "Confessions (20th Anniversary Edition)"
+      ]
+    },
+    "Isley, Jasper, Isley": {
+      "Caravan of Love": [
+        "Caravan of Love (Expanded Version)"
+      ]
+    },
+    "Bruno Mars": {
+      "Doo-Wops & Hooligans": [
+        "Doo-Wops & Hooligans (Deluxe)"
+      ]
+    },
+    "Sonny Rave": {
+      "Au Cœur du Mien": [
+        "AU COEUR DU MIEN"
       ]
     }
   },
@@ -102,7 +143,8 @@
       "Use This Gopel": "Use This Gospel",
       "Diamonds From Sierra Leone": "Diamonds From Sierra Leone - Bonus Track",
       "Keep My Spirit": "Keep My Spirit Alive",
-      "Keep My Spirit Pt. 2": "Keep My Spirit Alive pt 2"
+      "Keep My Spirit Pt. 2": "Keep My Spirit Alive pt 2",
+      "Facts": "Facts (Charlie Heat Version)"
     },
     "Erykah Badu": {
       "You Loving Me": "You Loving Me (Session)",
@@ -125,7 +167,8 @@
       "In The Closest": "In the Closet"
     },
     "Baby Keem": {
-      "Birds & Bees": "Birds & the Bees"
+      "Birds & Bees": "Birds & the Bees",
+      "durga activity": "durag activity"
     },
     "Charlie Puth": {
       "Throught It All": "Through It All",
@@ -161,13 +204,32 @@
       "Bordeline": "Borderline (An Ode to Self Care)"
     },
     "Sade": {
-      "Siempre Hay Ezperanza": "Siempre Hay Esperanza"
+      "Siempre Hay Ezperanza": "Siempre Hay Esperanza",
+      "Hang On To Your Love (Love Version)": "Hang On to Your Love (Long Version)"
     },
     "Sonder": {
       "Indonesian Fantaisies": "Indonesian Fantasies"
     },
     "Steve Lacy": {
-      "Amandia's Interlude": "Amandla's Interlude"
+      "Amandia's Interlude": "Amandla's Interlude",
+      "Bad Habits": "Bad Habit"
+    },
+    "Ms.Lauryn Hill": {
+      "Lost One": "Lost Ones",
+      "Can't Take My Eyes Off of You": "Can't Take My Eyes Off of You (I Love You Baby)"
+    },
+    "Rihanna": {
+      "If It's Loving That's You Want": "If It's Lovin' That You Want",
+      "You Don't Love Me": "You Don't Love Me (No, No, No)",
+      "If It's Loving That You Want pt.2": "If It's Lovin' That You Want (Pt. 2)",
+      "California Bed": "California King Bed",
+      "Love The Way You Lie": "Love The Way You Lie (Pt. 2)"
+    },
+    "Tame Impala": {
+      "Reality In A Motion": "Reality In Motion"
+    },
+    "Sonny Rave": {
+      "Au CŒUR DU MIEN": "AU COEUR DU MIEN"
     }
   }
 }

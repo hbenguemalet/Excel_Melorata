@@ -23,7 +23,7 @@ melorata/correspondances.json les noms écrits autrement sur Melorata :
 """
 from __future__ import annotations
 
-import argparse, difflib, json, os, sys, urllib.error, urllib.request
+import argparse, difflib, json, os, re, sys, urllib.error, urllib.request
 from collections import Counter, defaultdict
 
 import bot_musique as bot
@@ -40,7 +40,8 @@ def egal(a, b):
 
 
 def cle_titre(t):
-    return cle(bot.RE_FEAT.sub("", str(t)))
+    t = bot.RE_FEAT.sub("", str(t))
+    return cle(re.sub(r"\s*\(Album Version\)\s*$", "", t, flags=re.I))   # suffixe Deezer, repris par Melorata
 
 
 def envoyable(n):
@@ -357,11 +358,15 @@ def synchroniser(reel=False, garder=None):
 
     m_final = {str(n["track_id"]): n["rating"] for n in notes}
     resultats = envoyer(envois, simulation=not reel)
-    for i in range(1, max((len(l["noms_album"]) for l in lignes), default=1)):    # autres noms connus de l'album
-        rates = [r for r in resultats if r[2]["status"] == "not_found" and "album" in r[0] and len(r[1][0]["noms_album"]) > i]
-        if rates:
+    # Titres introuvables : autres noms connus de l'album, puis « (Album Version) » comme sur Deezer
+    for suffixe in ("", " (Album Version)"):
+        for i in range(max((len(l["noms_album"]) for l in lignes), default=1)):
+            rates = [r for r in resultats if r[2]["status"] == "not_found" and len(r[1][0]["noms_album"]) > i]
+            if not rates or (not suffixe and i == 0):
+                continue
             resultats = [r for r in resultats if r not in rates] + envoyer(
-                [({**c, "album": ls[0]["noms_album"][i]}, ls) for c, ls, _ in rates], simulation=not reel)
+                [({**c, "album": ls[0]["noms_album"][i], "track": ls[0]["nom_titre"] + suffixe}, ls) for c, ls, _ in rates],
+                simulation=not reel)
     renvois = []
     for corps, ls, res in resultats:
         if res["status"] == "conflict":
