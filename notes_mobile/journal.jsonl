@@ -309,3 +309,15 @@
 {"type": "note", "source": "melorata", "artiste": "Michael Jackson", "album": "Off The Wall", "nb_titres": 10, "piste": 8, "titre": "I Can't Help It", "note": 9.0, "statut": "ok"}
 {"type": "note", "source": "correction", "artiste": "Hiroshi Sato", "album": "Awakening", "nb_titres": 11, "piste": 9, "titre": "Awakening", "note": 6.5, "statut": "ok"}
 {"type": "note", "source": "melorata", "artiste": "Rihanna", "album": "A Girl Like Me", "nb_titres": 13, "piste": 5, "titre": "Dem Haters", "note": 7.0, "statut": "ok"}
+{"type": "titre", "source": "melorata", "artiste": "Kanye West", "album": "808s & HEARTBREAK", "titre": "Amazing", "featuring": null, "position": 3, "statut": "ok"}
+{"type": "note", "source": "melorata", "artiste": "Kanye West", "album": "808s & HEARTBREAK", "nb_titres": null, "piste": null, "titre": "Amazing", "note": 9.5, "statut": "ok"}
+{"type": "titre", "source": "melorata", "artiste": "Charlie Puth", "album": "Nine Track Mind", "titre": "Left Right Left", "featuring": null, "position": 7, "statut": "ok"}
+{"type": "note", "source": "melorata", "artiste": "Charlie Puth", "album": "Nine Track Mind", "nb_titres": null, "piste": null, "titre": "Left Right Left", "note": 7.0, "statut": "ok"}
+{"type": "titre", "source": "melorata", "artiste": "Brent Faiyaz", "album": "Icon", "titre": "fallin'. [bonus track]", "featuring": null, "position": 11, "statut": "ok"}
+{"type": "note", "source": "melorata", "artiste": "Brent Faiyaz", "album": "Icon", "nb_titres": null, "piste": null, "titre": "fallin'. [bonus track]", "note": 7.5, "statut": "ok"}
+{"type": "titre", "source": "melorata", "artiste": "Brent Faiyaz", "album": "Icon", "titre": "like it was. [bonus track]", "featuring": null, "position": 12, "statut": "ok"}
+{"type": "note", "source": "melorata", "artiste": "Brent Faiyaz", "album": "Icon", "nb_titres": null, "piste": null, "titre": "like it was. [bonus track]", "note": 9.0, "statut": "ok"}
+{"type": "titre", "source": "melorata", "artiste": "Brent Faiyaz", "album": "Icon", "titre": "suave. [bonus track]", "featuring": null, "position": 13, "statut": "ok"}
+{"type": "note", "source": "melorata", "artiste": "Brent Faiyaz", "album": "Icon", "nb_titres": null, "piste": null, "titre": "suave. [bonus track]", "note": 7.0, "statut": "ok"}
+{"type": "titre", "source": "melorata", "artiste": "Rihanna", "album": "Music Of The Sun", "titre": "Pon De Replay (Remix)", "featuring": null, "position": 12, "statut": "ok"}
+{"type": "note", "source": "melorata", "artiste": "Rihanna", "album": "Music Of The Sun", "nb_titres": null, "piste": null, "titre": "Pon De Replay (Remix)", "note": 8.0, "statut": "ok"}
