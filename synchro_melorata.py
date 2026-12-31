@@ -428,7 +428,13 @@ def synchroniser(reel=False, garder=None):
     if len(r.txt) == 1:
         r.txt.append("Tout est déjà à jour des deux côtés.")
     if not reel:
-        r.liste("Noms possibles des albums introuvables", chercher_noms(resultats))
+        S = json.loads((dossier / "sonde.json").read_text(encoding="utf-8"))
+        c = defaultdict(lambda: defaultdict(list))
+        for corps, _, res in envoyer([(x, None) for x in S], simulation=True):
+            c[(corps["artist"], corps["album"])][res["status"]].append(corps["track"])
+        r.liste("SONDE", [f"{k} : " + " ; ".join(f"{st}={len(v)}" + (f" {v}" if st != "not_found" or len(v) < 8 else "") for st, v in d.items()) for k, d in c.items()])
+        arts = {bot.cle(x["artist"]) for x in S}
+        r.liste("SONDE déjà notés", sorted({f"{x['artists']} · {alb['album']} · {alb.get('project_id')}" for x in notes for alb in x["albums"] if any(bot.cle(q) in arts for q in x["artists"])}))
         r.sortir()
         return
 
