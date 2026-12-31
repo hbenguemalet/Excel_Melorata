@@ -308,3 +308,4 @@
 {"type": "note", "source": "melorata", "artiste": "Michael Jackson", "album": "Off The Wall", "nb_titres": 10, "piste": 6, "titre": "Girlfriend", "note": 10.0, "statut": "ok"}
 {"type": "note", "source": "melorata", "artiste": "Michael Jackson", "album": "Off The Wall", "nb_titres": 10, "piste": 8, "titre": "I Can't Help It", "note": 9.0, "statut": "ok"}
 {"type": "note", "source": "correction", "artiste": "Hiroshi Sato", "album": "Awakening", "nb_titres": 11, "piste": 9, "titre": "Awakening", "note": 6.5, "statut": "ok"}
+{"type": "note", "source": "melorata", "artiste": "Rihanna", "album": "A Girl Like Me", "nb_titres": 13, "piste": 5, "titre": "Dem Haters", "note": 7.0, "statut": "ok"}
