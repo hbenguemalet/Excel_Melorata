@@ -49,6 +49,9 @@
       ],
       "KEYS": [
         "KEYS II"
+      ],
+      "Girl On Fire": [
+        "Girl on Fire (Remixes) - EP"
       ]
     },
     "Anita Baker": {
@@ -113,7 +116,8 @@
     },
     "Bruno Mars": {
       "Doo-Wops & Hooligans": [
-        "Doo-Wops & Hooligans (Deluxe)"
+        "Doo-Wops & Hooligans (Deluxe)",
+        "Somewhere in Brooklyn"
       ]
     },
     "Sonny Rave": {
@@ -156,7 +160,16 @@
       "First Word Problemz / Nobody Carez": "First World Problemz / Nobody Carez",
       "Forever Your": "Forever Yours",
       "full moon (fall in tokyo)": "full moon. (fall in tokyo) [bonus track]",
-      "1 for you (spring in new york)": "1 for you. (spring in new york) [bonus track]"
+      "1 for you (spring in new york)": "1 for you. (spring in new york) [bonus track]",
+      "Sonder Son (Interlude)": [
+        "Sonder Son (Interlude)",
+        "Sonder Son",
+        "Sonder Son Interlude"
+      ],
+      "HEAL YOUR HEART (INTERLUDE)": [
+        "HEAL YOUR HEART (INTERLUDE)",
+        "HEAL YOUR HEART"
+      ]
     },
     "Bruno Mars": {
       "Smoking Out The Window": "Smokin Out The Window"
@@ -168,7 +181,11 @@
     },
     "Baby Keem": {
       "Birds & Bees": "Birds & the Bees",
-      "durga activity": "durag activity"
+      "durga activity": [
+        "durag activity",
+        "durag activity (with Travis Scott)",
+        "durag activity (feat. Travis Scott)"
+      ]
     },
     "Charlie Puth": {
       "Throught It All": "Through It All",
@@ -198,7 +215,8 @@
     },
     "SZA": {
       "Love Glore": "Love Galore",
-      "Garden (Say It Like That)": "Garden (Say It Like Dat)"
+      "Garden (Say It Like That)": "Garden (Say It Like Dat)",
+      "30 For 30": "30 For 30 (with Kendrick Lamar)"
     },
     "Solange": {
       "Bordeline": "Borderline (An Ode to Self Care)"
@@ -212,7 +230,12 @@
     },
     "Steve Lacy": {
       "Amandia's Interlude": "Amandla's Interlude",
-      "Bad Habits": "Bad Habit"
+      "Bad Habits": "Bad Habit",
+      "Outro Freestyle / 4 ever": [
+        "Outro Freestyle/4ever",
+        "Outro Freestyle",
+        "4ever"
+      ]
     },
     "Ms.Lauryn Hill": {
       "Lost One": "Lost Ones",
@@ -231,6 +254,9 @@
     },
     "Sonny Rave": {
       "Au CŒUR DU MIEN": "AU COEUR DU MIEN"
+    },
+    "Hiroshi Sato": {
+      "Awakening#1": "Awakening (Kakusei)"
     }
   }
 }

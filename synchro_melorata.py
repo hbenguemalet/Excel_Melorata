@@ -19,7 +19,8 @@ melorata/etat.json            les notes vues à la dernière synchro
 melorata/correspondances.json les noms écrits autrement sur Melorata :
     {"artistes": {"nom Excel": "nom Melorata"},
      "albums": {"artiste Excel": {"album Excel": ["autre nom sur Melorata", ...]}},
-     "titres": {"artiste Excel": {"titre Excel": "titre Melorata"}}}
+     "titres": {"artiste Excel": {"titre Excel": "titre Melorata" ou ["nom 1", "nom 2"]}}}
+    « titre#2 » vise la 2e fois où le même titre apparaît dans l'album.
 """
 from __future__ import annotations
 
@@ -89,8 +90,11 @@ class Noms:
         """Noms possibles sur Melorata, celui de l'Excel en premier."""
         return [titre.rstrip("*").strip(), *self.albums.get(feuille, {}).get(titre, [])]
 
-    def titre(self, feuille, titre):
-        return self.titres.get(feuille, {}).get(titre, titre)
+    def titre(self, feuille, titre, occurrence=1):
+        """Noms possibles du titre sur Melorata, le plus probable en premier."""
+        t = self.titres.get(feuille, {})
+        n = t.get(f"{titre}#{occurrence}", t.get(titre, titre))
+        return n if isinstance(n, list) else [n]
 
 
 def lire_lignes(wb, noms):
@@ -100,16 +104,22 @@ def lire_lignes(wb, noms):
         vus = Counter()
         for a in albums:
             vus[cle(a.titre)] += 1
-            titres = Counter(cle_titre(noms.titre(feuille, s.titre_propre)) for s in a.sons)
-            occ = Counter()
-            for p, s in enumerate(a.sons, 1):
-                t = cle_titre(noms.titre(feuille, s.titre_propre))
-                occ[t] += 1
+            fois, occ = Counter(), Counter()
+            noms_sons = []
+            for son_ in a.sons:
+                fois[son_.titre_propre] += 1
+                noms_sons.append(noms.titre(feuille, son_.titre_propre, fois[son_.titre_propre]))
+            titres = Counter(cle_titre(n[0]) for n in noms_sons)
+            rangs = Counter()
+            for p, (s, n) in enumerate(zip(a.sons, noms_sons), 1):
+                t = cle_titre(n[0])
+                rangs[cle_titre(s.titre_propre)] += 1
+                occ[t] = rangs[cle_titre(s.titre_propre)]
                 lignes.append({
                     "cle": f"{feuille}|{a.titre}|{vus[cle(a.titre)]}|{s.titre_propre}|{occ[t]}",
                     "feuille": feuille, "album": a.titre, "nb": len(a.sons), "piste": p, "titre": s.titre_propre,
                     "x": s.note, "double": titres[t] > 1, "id": None,
-                    "t": t, "nom_artiste": noms.artiste(feuille), "nom_titre": noms.titre(feuille, s.titre_propre),
+                    "t": t, "nom_artiste": noms.artiste(feuille), "noms_titre": n,
                     "noms_album": noms.album(feuille, a.titre)})
     return lignes
 
@@ -123,7 +133,8 @@ def associer(lignes, notes, connus):
     ambigus = []
     for l in lignes:
         l["id"] = connus.get(l["cle"])
-        trouves = next((x for x in (index.get((cle(l["nom_artiste"]), cle(n), l["t"])) for n in l["noms_album"]) if x), set())
+        trouves = next((x for x in (index.get((cle(l["nom_artiste"]), cle(n), cle_titre(t)))
+                             for t in l["noms_titre"] for n in l["noms_album"]) if x), set())
         if l["id"] is not None or not (trouves or l["double"]):    # titre en double : jamais envoyé par son seul nom
             continue
         if l["double"] or len({t for t, _ in trouves}) > 1:       # même titre deux fois : la piste doit coller
@@ -155,7 +166,7 @@ def decider(lignes, notes, etat, garder):
         if l["id"] is not None:
             groupes[l["id"]].append(l)
         elif l["x"] is not None and not l.get("ambigu"):
-            pousser({"artist": l["nom_artiste"], "album": l["noms_album"][0], "track": l["nom_titre"], "rating": l["x"]}, [l])
+            pousser({"artist": l["nom_artiste"], "album": l["noms_album"][0], "track": l["noms_titre"][0], "rating": l["x"]}, [l])
 
     for tid, ls in groupes.items():
         m = m_de.get(tid)
@@ -195,7 +206,6 @@ def nouveaux_albums(wb, lignes, notes, etat, noms):
     """Notes Melorata absentes de l'Excel -> (événements, à vérifier, singles)."""
     connus = {l["id"] for l in lignes}
     reste = [n for n in notes if n["track_id"] not in connus]
-    crees = set(etat["albums"])
     par_artiste = {cle(noms.artiste(f)): f for f in {l["feuille"] for l in lignes}}
     albums = defaultdict(dict)                                   # feuille -> {clé album Melorata: titre Excel}
     titres = defaultdict(set)
@@ -223,8 +233,10 @@ def nouveaux_albums(wb, lignes, notes, etat, noms):
             candidats.append((n, f, projets))
             continue
         titre_excel = albums[f][cle(deja["album"])]
-        if f"{f}|{cle(titre_excel)}" not in crees or cle_titre(n["track"]) in {
-                l["t"] for l in lignes if l["feuille"] == f and l["album"] == titre_excel}:
+        # Le titre est ajouté, sauf s'il ressemble à un titre de l'album pas encore relié (faute de frappe probable)
+        t = cle_titre(n["track"])
+        if any(l["feuille"] == f and l["album"] == titre_excel and (l["t"] == t or (
+                l["id"] is None and difflib.SequenceMatcher(None, l["t"], t).ratio() > 0.6)) for l in lignes):
             verifier.append((n, f, deja["album"], "l'album est dans l'Excel mais pas ce titre (écrit autrement ?)"))
         else:
             evts.append(evt_titre(n, f, titre_excel, deja))
@@ -358,15 +370,15 @@ def synchroniser(reel=False, garder=None):
 
     m_final = {str(n["track_id"]): n["rating"] for n in notes}
     resultats = envoyer(envois, simulation=not reel)
-    # Titres introuvables : autres noms connus de l'album, puis « (Album Version) » comme sur Deezer
-    for suffixe in ("", " (Album Version)"):
-        for i in range(max((len(l["noms_album"]) for l in lignes), default=1)):
-            rates = [r for r in resultats if r[2]["status"] == "not_found" and len(r[1][0]["noms_album"]) > i]
-            if not rates or (not suffixe and i == 0):
-                continue
+    # Titres introuvables : autres noms connus du titre et de l'album, puis « (Album Version) » comme sur Deezer
+    def essais(l):
+        titres = l["noms_titre"] + [t + " (Album Version)" for t in l["noms_titre"]]
+        return [(t, n) for t in titres for n in l["noms_album"]][1:]
+    for i in range(max((len(essais(r[1][0])) for r in resultats if r[2]["status"] == "not_found"), default=0)):
+        rates = [r for r in resultats if r[2]["status"] == "not_found" and len(essais(r[1][0])) > i]
+        if rates:
             resultats = [r for r in resultats if r not in rates] + envoyer(
-                [({**c, "album": ls[0]["noms_album"][i], "track": ls[0]["nom_titre"] + suffixe}, ls) for c, ls, _ in rates],
-                simulation=not reel)
+                [({**c, "track": essais(ls[0])[i][0], "album": essais(ls[0])[i][1]}, ls) for c, ls, _ in rates], simulation=not reel)
     renvois = []
     for corps, ls, res in resultats:
         if res["status"] == "conflict":
