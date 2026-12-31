@@ -3,7 +3,8 @@
     "Pati Labelle": "Patti LaBelle",
     "Mary J. Blidge": "Mary J. Blige",
     "Freddy Jackson": "Freddie Jackson",
-    "Princesse Lover": "Princess Lover"
+    "Princesse Lover": "Princess Lover",
+    "Ms.Lauryn Hill": "Ms. Lauryn Hill"
   },
   "albums": {
     "Beyoncé": {
@@ -239,7 +240,23 @@
     },
     "Ms.Lauryn Hill": {
       "Lost One": "Lost Ones",
-      "Can't Take My Eyes Off of You": "Can't Take My Eyes Off of You (I Love You Baby)"
+      "Can't Take My Eyes Off of You": "Can't Take My Eyes Off of You (I Love You Baby)",
+      "To Zion": [
+        "To Zion",
+        "To Zion (feat. Carlos Santana)"
+      ],
+      "Doo-Wop (That Thing)": [
+        "Doo-Wop (That Thing)",
+        "Doo Wop (That Thing)"
+      ],
+      "I Used to Love Him": [
+        "I Used to Love Him",
+        "I Used to Love Him (feat. Mary J. Blige)"
+      ],
+      "Nothing Even Matters": [
+        "Nothing Even Matters",
+        "Nothing Even Matters (feat. D'Angelo)"
+      ]
     },
     "Rihanna": {
       "If It's Loving That's You Want": "If It's Lovin' That You Want",
@@ -253,10 +270,30 @@
       "Reality In A Motion": "Reality In Motion"
     },
     "Sonny Rave": {
-      "Au CŒUR DU MIEN": "AU COEUR DU MIEN"
+      "Au CŒUR DU MIEN": "AU COEUR DU MIEN",
+      "KAY INTERLUDE": [
+        "KAY INTERLUDE",
+        "KAY INTERLUDE (feat. Kay The Prodigy)"
+      ]
     },
     "Hiroshi Sato": {
       "Awakening#1": "Awakening (Kakusei)"
+    },
+    "Luther Vandross": {
+      "Don't You Know That ?": [
+        "Don't You Know That ?",
+        "Don't You Know That?"
+      ],
+      "I'Ve Been Working": [
+        "I'Ve Been Working",
+        "I've Been Working"
+      ]
+    },
+    "Usher": {
+      "Confessions Part II Remix": [
+        "Confessions Part II Remix",
+        "Confessions Part II Remix (feat. Shyne, Twista & Kanye West)"
+      ]
     }
   }
 }
